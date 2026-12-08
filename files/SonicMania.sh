@@ -17,7 +17,7 @@ fi
 # Copia los binarios de tu arquitectura a la carpeta del juego (funciona tambien en exFAT)
 if [ ! -f ".arch_$A" ]; then
   rm -f .arch_*
-  cp -f "$A/RSDKv5U" "$A/Game.so" .
+  cp -f "$A/RSDKv5U" "$A/Game.so" "$A/libGame.so" .
   rm -rf lib; cp -r "$A/lib" lib
   touch ".arch_$A"
 fi
