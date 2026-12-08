@@ -41,8 +41,5 @@ cp "$ENGINE" "$OUT/RSDKv5U"
 cp "$GAME" "$OUT/Game.so"
 cp "$GAME" "$OUT/libGame.so"
 
-arm-linux-gnueabihf-readelf -d "$OUT/RSDKv5U" | grep NEEDED | grep -oE 'lib[A-Za-z0-9_.+-]+\.so[.0-9]*' | grep -E 'theora|ogg|vorbis' | while read -r l; do
-  cp -L "/usr/lib/arm-linux-gnueabihf/$l" "$OUT/lib/" || true
-done
 file "$OUT/RSDKv5U"
 arm-linux-gnueabihf-readelf -d "$OUT/RSDKv5U" | grep NEEDED
