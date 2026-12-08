@@ -2,6 +2,10 @@
 set -e
 ARCH="$1"
 export DEBIAN_FRONTEND=noninteractive
+# Bullseye ya esta archivado: usar archive.debian.org
+echo "deb http://archive.debian.org/debian bullseye main" > /etc/apt/sources.list
+echo "deb http://archive.debian.org/debian-security bullseye-security main" >> /etc/apt/sources.list
+echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive
 apt-get update
 apt-get install -y build-essential cmake git ca-certificates pkg-config \
   libsdl2-dev libogg-dev libvorbis-dev libtheora-dev libglew-dev libglfw3-dev zlib1g-dev
