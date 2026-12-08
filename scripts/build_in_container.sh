@@ -8,7 +8,7 @@ echo "deb http://archive.debian.org/debian-security bullseye-security main" >> /
 echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive
 apt-get update
 apt-get install -y build-essential cmake git ca-certificates pkg-config \
-  libsdl2-dev libogg-dev libvorbis-dev libtheora-dev libglew-dev libglfw3-dev zlib1g-dev
+  libsdl2-dev libogg-dev libvorbis-dev libtheora-dev libglew-dev libglfw3-dev zlib1g-dev libdrm-dev libgbm-dev
 
 git clone --recursive --depth 1 --shallow-submodules \
   https://github.com/RSDKModding/Sonic-Mania-Decompilation /tmp/src
