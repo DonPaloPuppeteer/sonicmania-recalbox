@@ -1,0 +1,54 @@
+name: Build Sonic Mania Recalbox
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm   # gratis solo en repos PUBLICOS
+          - arch: armhf
+            platform: linux/arm/v7
+            runner: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+        if: matrix.arch == 'armhf'
+      - name: Compilar en Debian Bullseye (glibc vieja, compatible con Recalbox)
+        run: |
+          docker run --rm --platform ${{ matrix.platform }} \
+            -v "$PWD":/work -w /work debian:bullseye \
+            bash scripts/build_in_container.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.arch }}
+          path: out/${{ matrix.arch }}
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Armar paquete
+        run: |
+          mkdir -p pkg/SonicMania
+          cp files/SonicMania.sh pkg/
+          cp files/SonicMania/* pkg/SonicMania/
+          for a in aarch64 armhf; do
+            if [ -d dl/build-$a ]; then cp -r dl/build-$a pkg/SonicMania/$a; fi
+          done
+          chmod +x pkg/SonicMania.sh
+          find pkg -name RSDKv5U -exec chmod +x {} \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonicMania-Recalbox
+          path: pkg
