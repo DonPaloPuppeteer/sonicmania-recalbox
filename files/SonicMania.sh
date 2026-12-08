@@ -1,27 +1,22 @@
 #!/bin/bash
-# Lanzador para la pestana Ports de Recalbox
+# Sonic Mania (RSDKv5). Se ejecuta desde /tmp porque /recalbox/share no permite ejecutar binarios.
 BASE="$(cd "$(dirname "$0")" && pwd)/SonicMania"
-cd "$BASE" || exit 1
-
+RUN=/tmp/sm
 case "$(uname -m)" in
-  aarch64|arm64) A=aarch64 ;;
   armv7l|armv6l|armhf) A=armhf ;;
+  aarch64|arm64) A=aarch64 ;;
   *) echo "Arquitectura no soportada: $(uname -m)"; sleep 8; exit 1 ;;
 esac
-
-if [ ! -f Data.rsdk ]; then
-  echo "Falta Data.rsdk en $BASE (copialo de tu copia legal de Sonic Mania)."
-  sleep 10; exit 1
+if [ ! -f "$BASE/Data.rsdk" ]; then
+  echo "Falta Data.rsdk en $BASE"; sleep 10; exit 1
 fi
-
-# Copia los binarios de tu arquitectura a la carpeta del juego (funciona tambien en exFAT)
-if [ ! -f ".arch_$A" ]; then
-  rm -f .arch_*
-  cp -f "$A/RSDKv5U" "$A/Game.so" "$A/libGame.so" .
-  rm -rf lib; cp -r "$A/lib" lib
-  touch ".arch_$A"
-fi
-chmod +x RSDKv5U
-
-export LD_LIBRARY_PATH="$BASE/lib:$LD_LIBRARY_PATH"
-exec ./RSDKv5U >> log.txt 2>&1
+mkdir -p "$BASE/saves"
+rm -rf "$RUN"; mkdir -p "$RUN"
+cp "$BASE/$A/RSDKv5U" "$BASE/$A/Game.so" "$BASE/$A/libGame.so" "$RUN/"
+[ -f "$BASE/settings.ini" ] && cp "$BASE/settings.ini" "$RUN/"
+cp "$BASE"/saves/* "$RUN/" 2>/dev/null
+ln -sf "$BASE/Data.rsdk" "$RUN/Data.rsdk"
+chmod +x "$RUN/RSDKv5U"
+unset LD_LIBRARY_PATH
+cd "$RUN" && ./RSDKv5U >> "$BASE/log.txt" 2>&1
+cp "$RUN"/*.bin "$BASE/saves/" 2>/dev/null
