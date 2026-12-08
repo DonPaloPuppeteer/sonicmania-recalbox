@@ -1,0 +1,25 @@
+name: Build armhf rapido (cross)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilacion cruzada armhf en Debian Bullseye
+        run: |
+          docker run --rm -v "$PWD":/work -w /work debian:bullseye \
+            bash scripts/cross_armhf.sh
+      - name: Armar paquete
+        run: |
+          mkdir -p pkg/SonicMania
+          cp files/SonicMania.sh pkg/
+          cp files/SonicMania/* pkg/SonicMania/
+          cp -r out/armhf pkg/SonicMania/armhf
+          chmod +x pkg/SonicMania.sh pkg/SonicMania/armhf/RSDKv5U
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonicMania-Recalbox-armhf
+          path: pkg
